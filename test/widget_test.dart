@@ -1,30 +1,126 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:toque/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  // Test 1 : Vérification de la page d'accueil
+  testWidgets('Affichage de la page accueil TOQUE',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('TOQUÉ'), findsOneWidget);
+
+    expect(
+      find.text('Recettes populaires'),
+      findsOneWidget,
+    );
+
+    expect(find.byType(TextField), findsOneWidget);
+  });
+
+  // Test 2 : Affichage des recettes
+  testWidgets('Affichage des recettes disponibles',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Pâtes crémeuses au poulet'),
+      findsOneWidget,
+    );
+
+    expect(
+      find.text('Salade méditerranéenne'),
+      findsOneWidget,
+    );
+  });
+
+  // Test 3 : Recherche dynamique
+  testWidgets('Recherche par nom de recette',
+      (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.enterText(
+      find.byType(TextField),
+      'poulet',
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(
+      find.text('Pâtes crémeuses au poulet'),
+      findsOneWidget,
+    );
+
+    expect(
+      find.text('Salade méditerranéenne'),
+      findsNothing,
+    );
+  });
+
+  // Test 4 : Recherche sans résultat
+  testWidgets('Recherche sans resultat',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.enterText(
+      find.byType(TextField),
+      'pizza',
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Aucune recette trouvée'),
+      findsOneWidget,
+    );
+  });
+
+  // Test 5 : Navigation vers les favoris
+  testWidgets('Navigation vers les favoris',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Favoris'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Mes favoris'),
+      findsOneWidget,
+    );
+  });
+
+  // Test 6 : Navigation vers les recettes personnelles
+  testWidgets('Navigation vers mes recettes',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Mes recettes'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Ajouter une recette'),
+      findsOneWidget,
+    );
+  });
+
+  // Test 7 : Ouverture du formulaire
+  testWidgets('Ouverture du formulaire de recette',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const MyApp());
+
+    await tester.tap(find.text('Mes recettes'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ajouter une recette'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Form), findsOneWidget);
+
+    expect(
+      find.text('Créer ma recette'),
+      findsOneWidget,
+    );
   });
 }
