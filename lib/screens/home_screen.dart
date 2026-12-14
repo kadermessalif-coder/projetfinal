@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
+import '../services/recipe_service.dart';
+import '../widgets/recipe_card.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -61,14 +63,20 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 30),
 
               const Text(
-                'Recettes populaires',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.text,
-                ),
-              ),
-            ],
+  'Recettes populaires',
+  style: TextStyle(
+    fontSize: 22,
+    fontWeight: FontWeight.bold,
+    color: AppColors.text,
+  ),
+),
+
+const SizedBox(height: 20),
+
+for (final recipe in RecipeService.recipes)
+  RecipeCard(recipe: recipe),
+
+],
           ),
         ),
       ),
