@@ -3,11 +3,28 @@ import '../utils/app_colors.dart';
 import '../services/recipe_service.dart';
 import '../widgets/recipe_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String searchQuery = '';
+
+  @override
   Widget build(BuildContext context) {
+    // Filtrer les recettes par nom ou ingrédient
+    final query = searchQuery.toLowerCase().trim();
+
+    final filteredRecipes = RecipeService.recipes.where((recipe) {
+      return recipe.name.toLowerCase().contains(query) ||
+          recipe.ingredients.any(
+            (ingredient) => ingredient.toLowerCase().contains(query),
+          );
+    }).toList();
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -15,6 +32,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Logo de l'application
               const Row(
                 children: [
                   Icon(
@@ -36,6 +54,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 35),
 
+              // Titre principal
               const Text(
                 'Que voulez-vous\ncuisiner ?',
                 style: TextStyle(
@@ -47,10 +66,19 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 25),
 
+              // Barre de recherche dynamique
               TextField(
+                onChanged: (value) {
+                  setState(() {
+                    searchQuery = value;
+                  });
+                },
                 decoration: InputDecoration(
                   hintText: 'Rechercher une recette',
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const Icon(
+                    Icons.search,
+                    color: AppColors.secondaryText,
+                  ),
                   filled: true,
                   fillColor: AppColors.white,
                   border: OutlineInputBorder(
@@ -62,21 +90,46 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 30),
 
-              const Text(
-  'Recettes populaires',
-  style: TextStyle(
-    fontSize: 22,
-    fontWeight: FontWeight.bold,
-    color: AppColors.text,
-  ),
-),
+              // Titre de la liste
+              Text(
+                query.isEmpty
+                    ? 'Recettes populaires'
+                    : 'Résultats de recherche',
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.text,
+                ),
+              ),
 
-const SizedBox(height: 20),
+              const SizedBox(height: 20),
 
-for (final recipe in RecipeService.recipes)
-  RecipeCard(recipe: recipe),
-
-],
+              // Affichage des résultats
+              if (filteredRecipes.isEmpty)
+                const Center(
+                  child: Column(
+                    children: [
+                      SizedBox(height: 30),
+                      Icon(
+                        Icons.search_off,
+                        size: 60,
+                        color: AppColors.secondaryText,
+                      ),
+                      SizedBox(height: 15),
+                      Text(
+                        'Aucune recette trouvée',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                for (final recipe in filteredRecipes)
+                  RecipeCard(recipe: recipe),
+            ],
           ),
         ),
       ),
