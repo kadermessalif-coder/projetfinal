@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/recipe.dart';
 import '../services/recipe_service.dart';
 import '../utils/app_colors.dart';
 import '../widgets/recipe_card.dart';
@@ -11,6 +12,38 @@ class MyRecipesScreen extends StatelessWidget {
     super.key,
     required this.onRecipesChanged,
   });
+
+  Future<void> openForm(
+    BuildContext context, {
+    Recipe? recipe,
+  }) async {
+    final result = await Navigator.push<bool>(
+      context,
+
+      MaterialPageRoute(
+        builder: (context) =>
+            RecipeFormScreen(recipe: recipe),
+      ),
+    );
+
+    if (!context.mounted) return;
+
+    if (result == true) {
+      onRecipesChanged();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            recipe == null
+                ? 'Recette ajoutée avec succès !'
+                : 'Recette modifiée avec succès !',
+          ),
+
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +70,7 @@ class MyRecipesScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             const Text(
-              'Créez et retrouvez vos recettes personnelles.',
+              'Créez et modifiez vos recettes personnelles.',
               style: TextStyle(
                 fontSize: 16,
                 color: AppColors.secondaryText,
@@ -60,31 +93,8 @@ class MyRecipesScreen extends StatelessWidget {
                   ),
                 ),
 
-                onPressed: () async {
-                  final result = await Navigator.push<bool>(
-                    context,
-
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          const RecipeFormScreen(),
-                    ),
-                  );
-
-                  if (!context.mounted) return;
-
-                  if (result == true) {
-                    onRecipesChanged();
-
-                    ScaffoldMessenger.of(context)
-                        .showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Recette ajoutée avec succès !',
-                        ),
-                        backgroundColor: Colors.green,
-                      ),
-                    );
-                  }
+                onPressed: () {
+                  openForm(context);
                 },
 
                 icon: const Icon(Icons.add),
@@ -149,7 +159,38 @@ class MyRecipesScreen extends StatelessWidget {
               )
             else
               for (final recipe in personalRecipes)
-                RecipeCard(recipe: recipe),
+                Column(
+                  children: [
+                    RecipeCard(recipe: recipe),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                          ),
+                        ),
+
+                        onPressed: () {
+                          openForm(
+                            context,
+                            recipe: recipe,
+                          );
+                        },
+
+                        icon: const Icon(Icons.edit),
+
+                        label: const Text('Modifier'),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+                  ],
+                ),
           ],
         ),
       ),

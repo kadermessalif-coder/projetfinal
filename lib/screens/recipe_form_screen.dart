@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import '../models/recipe.dart';
 import '../services/recipe_service.dart';
 import '../utils/app_colors.dart';
 
 class RecipeFormScreen extends StatefulWidget {
-  const RecipeFormScreen({super.key});
+  final Recipe? recipe;
+
+  const RecipeFormScreen({
+    super.key,
+    this.recipe,
+  });
 
   @override
   State<RecipeFormScreen> createState() =>
@@ -22,6 +28,8 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
   String category = 'Plat principal';
   String selectedImage = 'assets/images/pates.png';
 
+  bool get isEditing => widget.recipe != null;
+
   final List<String> categories = [
     'Plat principal',
     'Entrée',
@@ -32,7 +40,28 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     'Autre',
   ];
 
-  // Transformer les lignes en liste
+  // Préremplir le formulaire en mode modification
+  @override
+  void initState() {
+    super.initState();
+
+    if (isEditing) {
+      final recipe = widget.recipe!;
+
+      nameController.text = recipe.name;
+      descriptionController.text = recipe.description;
+      durationController.text = recipe.duration.toString();
+
+      ingredientsController.text =
+          recipe.ingredients.join('\n');
+
+      stepsController.text = recipe.steps.join('\n');
+
+      category = recipe.category;
+      selectedImage = recipe.image;
+    }
+  }
+
   List<String> convertToList(String text) {
     return text
         .split('\n')
@@ -41,25 +70,63 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
         .toList();
   }
 
-  // Enregistrer la recette
   void saveRecipe() {
     if (!formKey.currentState!.validate()) {
       return;
     }
 
-    RecipeService.addRecipe(
-      name: nameController.text.trim(),
-      description: descriptionController.text.trim(),
-      image: selectedImage,
-      duration: int.parse(durationController.text.trim()),
-      category: category,
-      ingredients: convertToList(
-        ingredientsController.text,
-      ),
-      steps: convertToList(
-        stepsController.text,
-      ),
-    );
+    final name = nameController.text.trim();
+
+    final description =
+        descriptionController.text.trim();
+
+    final duration =
+        int.parse(durationController.text.trim());
+
+    final ingredients =
+        convertToList(ingredientsController.text);
+
+    final steps =
+        convertToList(stepsController.text);
+
+    if (isEditing) {
+      // Modification avec conservation de l'identifiant
+      final updatedRecipe = Recipe(
+        id: widget.recipe!.id,
+        name: name,
+        description: description,
+        image: selectedImage,
+        duration: duration,
+        category: category,
+        ingredients: ingredients,
+        steps: steps,
+        isPersonal: true,
+      );
+
+      final success =
+          RecipeService.updateRecipe(updatedRecipe);
+
+      if (!success) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Modification impossible'),
+          ),
+        );
+
+        return;
+      }
+    } else {
+      // Ajout d'une nouvelle recette
+      RecipeService.addRecipe(
+        name: name,
+        description: description,
+        image: selectedImage,
+        duration: duration,
+        category: category,
+        ingredients: ingredients,
+        steps: steps,
+      );
+    }
 
     Navigator.pop(context, true);
   }
@@ -75,7 +142,6 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
     super.dispose();
   }
 
-  // Champ de formulaire réutilisable
   Widget buildField({
     required String label,
     required TextEditingController controller,
@@ -137,9 +203,12 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
 
-        title: const Text(
-          'Ajouter une recette',
-          style: TextStyle(
+        title: Text(
+          isEditing
+              ? 'Modifier une recette'
+              : 'Ajouter une recette',
+
+          style: const TextStyle(
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -155,9 +224,12 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
 
             children: [
-              const Text(
-                'Créer ma recette',
-                style: TextStyle(
+              Text(
+                isEditing
+                    ? 'Modifier ma recette'
+                    : 'Créer ma recette',
+
+                style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
                   color: AppColors.text,
@@ -166,9 +238,12 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
               const SizedBox(height: 10),
 
-              const Text(
-                'Remplissez les informations de votre recette.',
-                style: TextStyle(
+              Text(
+                isEditing
+                    ? 'Modifiez les informations de votre recette.'
+                    : 'Remplissez les informations de votre recette.',
+
+                style: const TextStyle(
                   color: AppColors.secondaryText,
                   fontSize: 16,
                 ),
@@ -196,7 +271,6 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
                 isNumber: true,
               ),
 
-              // Sélection de la catégorie
               DropdownButtonFormField<String>(
                 initialValue: category,
 
@@ -324,11 +398,18 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
 
                   onPressed: saveRecipe,
 
-                  icon: const Icon(Icons.save_outlined),
+                  icon: Icon(
+                    isEditing
+                        ? Icons.edit
+                        : Icons.save_outlined,
+                  ),
 
-                  label: const Text(
-                    'Enregistrer la recette',
-                    style: TextStyle(
+                  label: Text(
+                    isEditing
+                        ? 'Enregistrer les modifications'
+                        : 'Enregistrer la recette',
+
+                    style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),

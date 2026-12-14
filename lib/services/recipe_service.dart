@@ -56,14 +56,14 @@ class RecipeService {
     ),
   ];
 
-  // Retourner les recettes personnelles
+  // Récupérer les recettes personnelles
   static List<Recipe> getPersonalRecipes() {
     return recipes
         .where((recipe) => recipe.isPersonal)
         .toList();
   }
 
-  // Ajouter une nouvelle recette
+  // Ajouter une recette
   static void addRecipe({
     required String name,
     required String description,
@@ -86,5 +86,22 @@ class RecipeService {
     );
 
     recipes.add(newRecipe);
+  }
+
+  // Modifier une recette personnelle
+  static bool updateRecipe(Recipe updatedRecipe) {
+    final index = recipes.indexWhere(
+      (recipe) =>
+          recipe.id == updatedRecipe.id &&
+          recipe.isPersonal,
+    );
+
+    if (index == -1 || !updatedRecipe.isPersonal) {
+      return false;
+    }
+
+    recipes[index] = updatedRecipe;
+
+    return true;
   }
 }

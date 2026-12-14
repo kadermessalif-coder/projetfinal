@@ -16,12 +16,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String searchQuery = '';
   int currentIndex = 0;
 
+  // Actualiser les recettes après une modification
   void refreshRecipes() {
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    // Recherche par nom ou ingrédient
     final query = searchQuery.toLowerCase().trim();
 
     final filteredRecipes =
@@ -38,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: currentIndex,
 
         children: [
-          // Interface d'accueil
+          // Page d'accueil
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -47,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
+                  // Logo TOQUÉ
                   const Row(
                     children: [
                       Icon(
@@ -81,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 25),
 
+                  // Barre de recherche dynamique
                   TextField(
                     onChanged: (value) {
                       setState(() {
@@ -109,6 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 30),
 
+                  // Titre de la liste
                   Text(
                     query.isEmpty
                         ? 'Recettes populaires'
@@ -123,6 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 20),
 
+                  // Affichage des recettes
                   if (filteredRecipes.isEmpty)
                     const Center(
                       child: Column(
@@ -155,16 +161,17 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Interface des favoris
-          const FavoritesScreen(),
+          // Page des favoris actualisable
+          FavoritesScreen(),
 
-          // Interface des recettes personnelles
+          // Page des recettes personnelles
           MyRecipesScreen(
             onRecipesChanged: refreshRecipes,
           ),
         ],
       ),
 
+      // Barre de navigation inférieure
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
 
