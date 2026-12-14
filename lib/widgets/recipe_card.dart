@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../utils/app_colors.dart';
 import '../screens/recipe_detail_screen.dart';
+import '../services/favorite_service.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
@@ -18,9 +19,8 @@ class RecipeCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => RecipeDetailScreen(
-              recipe: recipe,
-            ),
+            builder: (context) =>
+                RecipeDetailScreen(recipe: recipe),
           ),
         );
       },
@@ -41,6 +41,7 @@ class RecipeCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
+
               child: Image.asset(
                 recipe.image,
                 width: 85,
@@ -54,6 +55,7 @@ class RecipeCard extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+
                 children: [
                   Text(
                     recipe.name,
@@ -92,10 +94,58 @@ class RecipeCard extends StatelessWidget {
               ),
             ),
 
-            const Icon(
-              Icons.arrow_forward_ios,
-              size: 18,
-              color: AppColors.primary,
+            // Bouton des favoris
+            ValueListenableBuilder<Set<int>>(
+              valueListenable: FavoriteService.favoriteIds,
+
+              builder: (context, favorites, child) {
+                final isFavorite =
+                    favorites.contains(recipe.id);
+
+                return IconButton(
+                  tooltip: isFavorite
+                      ? 'Retirer des favoris'
+                      : 'Ajouter aux favoris',
+
+                  icon: Icon(
+                    isFavorite
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+
+                    color: isFavorite
+                        ? Colors.red
+                        : AppColors.secondaryText,
+
+                    size: 28,
+                  ),
+
+                  onPressed: () {
+                    FavoriteService.toggleFavorite(
+                      recipe.id,
+                    );
+
+                    ScaffoldMessenger.of(context)
+                        .hideCurrentSnackBar();
+
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          isFavorite
+                              ? 'Recette retirée des favoris'
+                              : 'Recette ajoutée aux favoris',
+                        ),
+
+                        duration: const Duration(
+                          seconds: 1,
+                        ),
+
+                        backgroundColor: AppColors.primary,
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ],
         ),
