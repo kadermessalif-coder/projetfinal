@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../utils/app_colors.dart';
+import 'timer_screen.dart';
 
 class PreparationScreen extends StatefulWidget {
   final Recipe recipe;
@@ -42,18 +43,22 @@ class _PreparationScreenState extends State<PreparationScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Félicitations !'),
+
           content: const Text(
             'Vous avez terminé la préparation de votre recette. '
             'Bon appétit !',
           ),
+
           actions: [
             TextButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop();
+
                 Navigator.of(context).popUntil(
                   (route) => route.isFirst,
                 );
               },
+
               child: const Text('Retour à l’accueil'),
             ),
           ],
@@ -69,7 +74,9 @@ class _PreparationScreenState extends State<PreparationScreen> {
 
     if (totalSteps == 0) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Préparation')),
+        appBar: AppBar(
+          title: const Text('Préparation'),
+        ),
         body: const Center(
           child: Text('Aucune étape disponible.'),
         ),
@@ -81,6 +88,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.background,
+
         title: const Text(
           'Préparation',
           style: TextStyle(
@@ -94,6 +102,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+
           children: [
             Text(
               recipe.name,
@@ -154,6 +163,7 @@ class _PreparationScreenState extends State<PreparationScreen> {
 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+
                 children: [
                   const Icon(
                     Icons.restaurant_menu,
@@ -176,7 +186,45 @@ class _PreparationScreenState extends State<PreparationScreen> {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 20),
+
+            // Accès au minuteur
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.lightOrange,
+                  foregroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          const TimerScreen(),
+                    ),
+                  );
+                },
+
+                icon: const Icon(Icons.timer_outlined),
+
+                label: const Text(
+                  'Ouvrir le minuteur',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
 
             Row(
               children: [
@@ -228,6 +276,8 @@ class _PreparationScreenState extends State<PreparationScreen> {
                 ),
               ],
             ),
+
+            const SizedBox(height: 25),
           ],
         ),
       ),
