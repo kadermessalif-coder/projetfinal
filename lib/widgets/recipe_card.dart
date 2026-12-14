@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../utils/app_colors.dart';
+import '../screens/recipe_detail_screen.dart';
 
 class RecipeCard extends StatelessWidget {
   final Recipe recipe;
@@ -12,67 +13,92 @@ class RecipeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              recipe.image,
-              width: 85,
-              height: 85,
-              fit: BoxFit.cover,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => RecipeDetailScreen(
+              recipe: recipe,
             ),
           ),
+        );
+      },
 
-          const SizedBox(width: 15),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.all(12),
 
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  recipe.name,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.text,
-                  ),
-                ),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.border,
+          ),
+        ),
 
-                const SizedBox(height: 8),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                recipe.image,
+                width: 85,
+                height: 85,
+                fit: BoxFit.cover,
+              ),
+            ),
 
-                Text(
-                  recipe.category,
-                  style: const TextStyle(
-                    color: AppColors.secondaryText,
-                  ),
-                ),
+            const SizedBox(width: 15),
 
-                const SizedBox(height: 8),
-
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.access_time,
-                      size: 16,
-                      color: AppColors.primary,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    recipe.name,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.text,
                     ),
-                    const SizedBox(width: 5),
-                    Text('${recipe.duration} min'),
-                  ],
-                ),
-              ],
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Text(
+                    recipe.category,
+                    style: const TextStyle(
+                      color: AppColors.secondaryText,
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.access_time,
+                        size: 16,
+                        color: AppColors.primary,
+                      ),
+
+                      const SizedBox(width: 5),
+
+                      Text('${recipe.duration} min'),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: 18,
+              color: AppColors.primary,
+            ),
+          ],
+        ),
       ),
     );
   }
