@@ -3,6 +3,7 @@ import '../utils/app_colors.dart';
 import '../services/recipe_service.dart';
 import '../widgets/recipe_card.dart';
 import 'favorites_screen.dart';
+import 'my_recipes_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,8 +14,11 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String searchQuery = '';
-
   int currentIndex = 0;
+
+  void refreshRecipes() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
         index: currentIndex,
 
         children: [
-          // Page d'accueil
+          // Interface d'accueil
           SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
@@ -77,7 +81,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 25),
 
-                  // Recherche dynamique
                   TextField(
                     onChanged: (value) {
                       setState(() {
@@ -152,12 +155,16 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
 
-          // Page des favoris
+          // Interface des favoris
           const FavoritesScreen(),
+
+          // Interface des recettes personnelles
+          MyRecipesScreen(
+            onRecipesChanged: refreshRecipes,
+          ),
         ],
       ),
 
-      // Barre de navigation
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
 
@@ -171,6 +178,8 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
 
         onTap: (index) {
+          FocusScope.of(context).unfocus();
+
           setState(() {
             currentIndex = index;
           });
@@ -187,6 +196,12 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.favorite_border),
             activeIcon: Icon(Icons.favorite),
             label: 'Favoris',
+          ),
+
+          BottomNavigationBarItem(
+            icon: Icon(Icons.menu_book_outlined),
+            activeIcon: Icon(Icons.menu_book),
+            label: 'Mes recettes',
           ),
         ],
       ),

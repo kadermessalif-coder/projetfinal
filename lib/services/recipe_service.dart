@@ -1,14 +1,18 @@
 import '../models/recipe.dart';
 
 class RecipeService {
+  static int _nextId = 3;
+
   static final List<Recipe> recipes = [
     Recipe(
       id: 1,
       name: 'Pâtes crémeuses au poulet',
-      description: 'Des pâtes savoureuses avec une sauce crémeuse.',
+      description:
+          'Des pâtes savoureuses avec une sauce crémeuse.',
       image: 'assets/images/pates.png',
       duration: 30,
       category: 'Plat principal',
+
       ingredients: [
         '200 g de pâtes',
         '200 g de poulet',
@@ -16,10 +20,11 @@ class RecipeService {
         '1 oignon',
         'Sel et poivre',
       ],
+
       steps: [
         'Faire cuire les pâtes.',
         'Découper le poulet et émincer l’oignon.',
-        'Faire revenir le poulet et l’oignon.',
+        'Faire cuire le poulet à cœur avec l’oignon.',
         'Ajouter la crème fraîche.',
         'Mélanger avec les pâtes et servir.',
       ],
@@ -32,6 +37,7 @@ class RecipeService {
       image: 'assets/images/salade.png',
       duration: 15,
       category: 'Salade',
+
       ingredients: [
         '2 tomates',
         '1 concombre',
@@ -39,6 +45,7 @@ class RecipeService {
         '50 g d’olives',
         'Huile d’olive',
       ],
+
       steps: [
         'Laver les légumes.',
         'Découper les tomates et le concombre.',
@@ -48,4 +55,36 @@ class RecipeService {
       ],
     ),
   ];
+
+  // Retourner les recettes personnelles
+  static List<Recipe> getPersonalRecipes() {
+    return recipes
+        .where((recipe) => recipe.isPersonal)
+        .toList();
+  }
+
+  // Ajouter une nouvelle recette
+  static void addRecipe({
+    required String name,
+    required String description,
+    required String image,
+    required int duration,
+    required String category,
+    required List<String> ingredients,
+    required List<String> steps,
+  }) {
+    final newRecipe = Recipe(
+      id: _nextId++,
+      name: name,
+      description: description,
+      image: image,
+      duration: duration,
+      category: category,
+      ingredients: ingredients,
+      steps: steps,
+      isPersonal: true,
+    );
+
+    recipes.add(newRecipe);
+  }
 }

@@ -7,6 +7,7 @@ class Recipe {
   final String category;
   final List<String> ingredients;
   final List<String> steps;
+  final bool isPersonal;
 
   Recipe({
     required this.id,
@@ -17,5 +18,6 @@ class Recipe {
     required this.category,
     required this.ingredients,
     required this.steps,
+    this.isPersonal = false,
   });
 }
