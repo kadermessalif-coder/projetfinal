@@ -1,4 +1,5 @@
 import '../models/recipe.dart';
+import 'favorite_service.dart';
 
 class RecipeService {
   static int _nextId = 3;
@@ -56,7 +57,7 @@ class RecipeService {
     ),
   ];
 
-  // Récupérer les recettes personnelles
+  // Consulter les recettes personnelles
   static List<Recipe> getPersonalRecipes() {
     return recipes
         .where((recipe) => recipe.isPersonal)
@@ -88,7 +89,7 @@ class RecipeService {
     recipes.add(newRecipe);
   }
 
-  // Modifier une recette personnelle
+  // Modifier une recette
   static bool updateRecipe(Recipe updatedRecipe) {
     final index = recipes.indexWhere(
       (recipe) =>
@@ -101,6 +102,27 @@ class RecipeService {
     }
 
     recipes[index] = updatedRecipe;
+
+    return true;
+  }
+
+  // Supprimer une recette personnelle
+  static bool deleteRecipe(int id) {
+    final index = recipes.indexWhere(
+      (recipe) =>
+          recipe.id == id && recipe.isPersonal,
+    );
+
+    if (index == -1) {
+      return false;
+    }
+
+    recipes.removeAt(index);
+
+    // Retirer également la recette des favoris
+    if (FavoriteService.isFavorite(id)) {
+      FavoriteService.toggleFavorite(id);
+    }
 
     return true;
   }

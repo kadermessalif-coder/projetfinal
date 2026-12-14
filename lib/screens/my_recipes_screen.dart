@@ -13,13 +13,13 @@ class MyRecipesScreen extends StatelessWidget {
     required this.onRecipesChanged,
   });
 
+  // Ouvrir le formulaire d'ajout ou de modification
   Future<void> openForm(
     BuildContext context, {
     Recipe? recipe,
   }) async {
     final result = await Navigator.push<bool>(
       context,
-
       MaterialPageRoute(
         builder: (context) =>
             RecipeFormScreen(recipe: recipe),
@@ -38,10 +38,102 @@ class MyRecipesScreen extends StatelessWidget {
                 ? 'Recette ajoutée avec succès !'
                 : 'Recette modifiée avec succès !',
           ),
-
           backgroundColor: Colors.green,
         ),
       );
+    }
+  }
+
+  // Demander une confirmation avant suppression
+  Future<void> confirmDelete(
+    BuildContext context,
+    Recipe recipe,
+  ) async {
+    final confirmation = await showDialog<bool>(
+      context: context,
+
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.white,
+
+          icon: const Icon(
+            Icons.delete_outline,
+            color: Colors.red,
+            size: 55,
+          ),
+
+          title: const Text(
+            'Supprimer la recette ?',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          content: Text(
+            'Voulez-vous vraiment supprimer '
+            '« ${recipe.name} » ?\n\n'
+            'Cette action est irréversible.',
+            textAlign: TextAlign.center,
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+
+              child: const Text(
+                'Annuler',
+                style: TextStyle(
+                  color: AppColors.secondaryText,
+                ),
+              ),
+            ),
+
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+
+              child: const Text('Supprimer'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (!context.mounted) return;
+
+    if (confirmation == true) {
+      final success =
+          RecipeService.deleteRecipe(recipe.id);
+
+      if (success) {
+        onRecipesChanged();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Recette supprimée avec succès !',
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Impossible de supprimer la recette.',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -70,7 +162,7 @@ class MyRecipesScreen extends StatelessWidget {
             const SizedBox(height: 12),
 
             const Text(
-              'Créez et modifiez vos recettes personnelles.',
+              'Créez, modifiez et gérez vos recettes personnelles.',
               style: TextStyle(
                 fontSize: 16,
                 color: AppColors.secondaryText,
@@ -79,6 +171,7 @@ class MyRecipesScreen extends StatelessWidget {
 
             const SizedBox(height: 25),
 
+            // Bouton d'ajout
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -122,6 +215,7 @@ class MyRecipesScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
+            // Affichage lorsque la liste est vide
             if (personalRecipes.isEmpty)
               const Center(
                 child: Column(
@@ -163,32 +257,68 @@ class MyRecipesScreen extends StatelessWidget {
                   children: [
                     RecipeCard(recipe: recipe),
 
-                    Align(
-                      alignment: Alignment.centerRight,
+                    Wrap(
+                      spacing: 15,
+                      runSpacing: 10,
+                      alignment: WrapAlignment.center,
 
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.primary,
+                      children: [
+                        // Bouton de modification
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                AppColors.primary,
 
-                          side: const BorderSide(
-                            color: AppColors.primary,
+                            side: const BorderSide(
+                              color: AppColors.primary,
+                            ),
                           ),
+
+                          onPressed: () {
+                            openForm(
+                              context,
+                              recipe: recipe,
+                            );
+                          },
+
+                          icon: const Icon(Icons.edit),
+
+                          label: const Text('Modifier'),
                         ),
 
-                        onPressed: () {
-                          openForm(
-                            context,
-                            recipe: recipe,
-                          );
-                        },
+                        // Bouton de suppression
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.red,
 
-                        icon: const Icon(Icons.edit),
+                            side: const BorderSide(
+                              color: Colors.red,
+                            ),
+                          ),
 
-                        label: const Text('Modifier'),
-                      ),
+                          onPressed: () {
+                            confirmDelete(
+                              context,
+                              recipe,
+                            );
+                          },
+
+                          icon: const Icon(
+                            Icons.delete_outline,
+                          ),
+
+                          label: const Text('Supprimer'),
+                        ),
+                      ],
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 25),
+
+                    const Divider(
+                      color: AppColors.border,
+                    ),
+
+                    const SizedBox(height: 15),
                   ],
                 ),
           ],
