@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../utils/app_colors.dart';
+import 'preparation_screen.dart';
 
 class IngredientsScreen extends StatefulWidget {
   final Recipe recipe;
@@ -32,9 +33,8 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
   Widget build(BuildContext context) {
     final total = widget.recipe.ingredients.length;
 
-    final selected = selectedIngredients
-        .where((item) => item)
-        .length;
+    final selected =
+        selectedIngredients.where((item) => item).length;
 
     final progress = total == 0 ? 0.0 : selected / total;
 
@@ -97,10 +97,10 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
 
             const SizedBox(height: 25),
 
-            // Liste interactive des ingrédients
             for (int i = 0; i < total; i++)
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
+
                 decoration: BoxDecoration(
                   color: selectedIngredients[i]
                       ? AppColors.lightOrange
@@ -113,9 +113,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
 
                 child: CheckboxListTile(
                   value: selectedIngredients[i],
-
                   activeColor: AppColors.primary,
-
                   controlAffinity:
                       ListTileControlAffinity.leading,
 
@@ -139,7 +137,6 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
 
             const SizedBox(height: 20),
 
-            // Tout sélectionner
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -171,7 +168,6 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
 
             const SizedBox(height: 12),
 
-            // Réinitialiser les ingrédients
             SizedBox(
               width: double.infinity,
               height: 55,
@@ -216,6 +212,48 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                   ),
                 ),
               ),
+
+            const SizedBox(height: 20),
+
+            // Navigation vers la préparation
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          PreparationScreen(
+                        recipe: widget.recipe,
+                      ),
+                    ),
+                  );
+                },
+
+                icon: const Icon(Icons.play_arrow),
+
+                label: const Text(
+                  'Commencer la recette',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
           ],
         ),
       ),
