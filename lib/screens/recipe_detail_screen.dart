@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/recipe.dart';
 import '../utils/app_colors.dart';
+import 'ingredients_screen.dart';
 
 class RecipeDetailScreen extends StatelessWidget {
   final Recipe recipe;
@@ -22,14 +23,16 @@ class RecipeDetailScreen extends StatelessWidget {
           ),
         ),
       ),
+
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
+
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Image de la recette
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
+
               child: Image.asset(
                 recipe.image,
                 width: double.infinity,
@@ -40,7 +43,6 @@ class RecipeDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            // Nom de la recette
             Text(
               recipe.name,
               style: const TextStyle(
@@ -52,7 +54,6 @@ class RecipeDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 15),
 
-            // Durée et catégorie
             Row(
               children: [
                 const Icon(
@@ -102,7 +103,6 @@ class RecipeDetailScreen extends StatelessWidget {
 
             const SizedBox(height: 25),
 
-            // Liste des ingrédients
             const Text(
               'Ingrédients',
               style: TextStyle(
@@ -128,14 +128,52 @@ class RecipeDetailScreen extends StatelessWidget {
                     Expanded(
                       child: Text(
                         ingredient,
-                        style: const TextStyle(
-                          fontSize: 16,
-                        ),
+                        style: const TextStyle(fontSize: 16),
                       ),
                     ),
                   ],
                 ),
               ),
+
+            const SizedBox(height: 25),
+
+            // Navigation vers les ingrédients interactifs
+            SizedBox(
+              width: double.infinity,
+              height: 55,
+
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          IngredientsScreen(recipe: recipe),
+                    ),
+                  );
+                },
+
+                icon: const Icon(Icons.restaurant_menu),
+
+                label: const Text(
+                  'Préparer les ingrédients',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 25),
           ],
         ),
       ),
